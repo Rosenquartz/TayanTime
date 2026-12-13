@@ -19,6 +19,7 @@ tayantime/
     Program.cs       entry point, single-instance mutex, starts tray
     Settings.cs      Defaults, load and save of settings.txt, startup registry toggle
     Scheduler.cs     timer that decides when to fire
+    MovieMode.cs     detects VLC fullscreen on the primary monitor
     PopupForm.cs     the centered reminder popup
     WizardForm.cs    the setup wizard (first run, and Settings from the tray)
     TrayApp.cs       NotifyIcon and context menu, owns the other pieces
@@ -35,6 +36,7 @@ tayantime/
   ```
   times=18:00,19:00,20:00,21:00,21:30,22:00,22:30,23:00,23:30,00:00,00:30,01:00,01:30,02:00
   message=과도한 컴퓨터 사용은 정상적인 일상 생활에 지장을 줄 수 있습니다.\n현재 시각은 {time}입니다.\n잠시 휴식을 취하세요.
+  moviemode=1
   ```
   `\n` in the file stands for a newline in the message.
 - Load: if the file is missing or a line is bad, fall back to the defaults. No error dialogs.
@@ -45,6 +47,11 @@ tayantime/
 - On each tick, compare the current local `HH:mm` to the time list. If it matches and `HH:mm` differs from `lastFired`, fire the event and set `lastFired`.
 - No catch-up logic, because missed reminders are skipped by design. A PC that was off simply never ticks.
 - Sleep or resume also needs no special handling: ticks resume and only the current minute is checked.
+
+### MovieMode.cs
+- When a reminder is due and Movie Mode is on, look for a visible, non-minimized window belonging to `vlc.exe` that has no title bar and covers the whole primary monitor. If found, skip the reminder entirely: no popup, no chime, not shown later.
+- Only VLC, only the primary monitor. VLC fullscreen on another monitor, windowed or maximized VLC (has a title bar), and browser fullscreen still get the popup.
+- The Test popup bypasses this check.
 
 ### PopupForm.cs
 - No box, no title bar, no buttons: only the text is visible. Bold white Malgun Gothic (has Korean characters) at 15 pt with a thin 1.5 px dark outline. The `{time}` part is drawn at 18 pt on the same baseline, followed by a space's width of gap. Lines are centered.
@@ -67,7 +74,7 @@ tayantime/
   1. **Welcome:** one paragraph on what the app does.
   2. **Times:** list box of times, a time picker (HH:mm), Add and Remove buttons. Adding a time already in the list does nothing. An empty list is allowed and means no reminders. Prefilled from saved settings or the defaults. The list is sorted starting from 6:00 am, so after-midnight times appear last (after 23:30). A **Reset to default** button restores the default times (asks for confirmation).
   3. **Message:** multiline text box, hint "Use {time} for the current time", a live preview line, a Test popup button (5-second popup), and a **Reset to default** button that restores the default message (asks for confirmation).
-  4. **Options:** "Run at Windows startup" checkbox.
+  4. **Options:** "Run at Windows startup" checkbox, and a "Movie Mode: skip reminders while VLC is fullscreen on the main monitor" checkbox (on by default).
   5. **Summary:** read-only recap of times, message and startup choice. Finish saves.
 - Finish writes `settings.txt`, applies the startup toggle, reloads the scheduler, then hides the wizard to the tray.
 - Cancel discards changes. First run: Cancel still starts the app with the defaults.
@@ -128,6 +135,7 @@ Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt,
 - Wizard Back/Next keeps entered values; Cancel discards them.
 - Reset to default on the Times page restores the 14 default times; on the Message page it restores the default Korean message. Neither touches the other page, and nothing is saved until Finish.
 - Times show in order 6:00 pm ... 11:30 pm, 12:00 am ... 2:00 am.
+- Movie Mode on: a due reminder is skipped while VLC is fullscreen on the primary monitor; it still shows with VLC windowed, maximized, or fullscreen on another monitor. Movie Mode off: it always shows.
 - The startup checkbox adds and removes the Run key, and the value is the quoted path plus `--tray`.
 - Adding a duplicate time does nothing; Finish with an empty list works and no popups appear.
 - Setup shows the UAC prompt, installs to Program Files, and the app appears in Start Menu and Installed apps.

@@ -21,7 +21,7 @@ namespace TayanTime
 
             scheduler = new Scheduler();
             scheduler.SetTimes(settings.Times);
-            scheduler.Due += delegate { ShowPopup(PopupSeconds); };
+            scheduler.Due += OnDue;
             scheduler.Start();
 
             ContextMenuStrip menu = new ContextMenuStrip();
@@ -36,6 +36,17 @@ namespace TayanTime
             trayIcon.Text = "TayanTime";
             trayIcon.ContextMenuStrip = menu;
             trayIcon.Visible = true;
+        }
+
+        // A scheduled time arrived. In Movie Mode, skip it (no popup, no chime, not
+        // shown later) while VLC is fullscreen on the primary monitor.
+        private void OnDue(object sender, EventArgs e)
+        {
+            if (settings.MovieMode && MovieMode.VlcFullscreenOnPrimary())
+            {
+                return;
+            }
+            ShowPopup(PopupSeconds);
         }
 
         // Shows the popup. Closes any popup already open so they never stack.

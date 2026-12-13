@@ -19,18 +19,22 @@ namespace TayanTime
             "과도한 컴퓨터 사용은 정상적인 일상 생활에 지장을 줄 수 있습니다.\n" +
             "현재 시각은 {time}입니다.\n" +
             "잠시 휴식을 취하세요.";
+
+        public const bool MovieMode = true;
     }
 
     // The user's settings, stored in %AppData%\TayanTime\settings.txt:
     //
     //   times=18:00,19:00,...
     //   message=first line\nsecond line
+    //   moviemode=1
     //
     // "\n" in the file stands for a line break in the message.
     class Settings
     {
         public List<string> Times;   // "HH:mm", 24-hour
         public string Message;
+        public bool MovieMode;       // skip reminders while VLC is fullscreen on the primary monitor
 
         public static string FolderPath
         {
@@ -56,6 +60,7 @@ namespace TayanTime
             Settings s = new Settings();
             s.Times = new List<string>(Defaults.Times);
             s.Message = Defaults.Message;
+            s.MovieMode = Defaults.MovieMode;
             return s;
         }
 
@@ -91,6 +96,10 @@ namespace TayanTime
                     {
                         s.Message = value.Replace("\\n", "\n");
                     }
+                    else if (key == "moviemode")
+                    {
+                        s.MovieMode = value.Trim() != "0";
+                    }
                 }
             }
             catch (Exception)
@@ -106,7 +115,8 @@ namespace TayanTime
             string[] lines = new string[]
             {
                 "times=" + string.Join(",", Times.ToArray()),
-                "message=" + Message.Replace("\r", "").Replace("\n", "\\n")
+                "message=" + Message.Replace("\r", "").Replace("\n", "\\n"),
+                "moviemode=" + (MovieMode ? "1" : "0")
             };
             File.WriteAllLines(FilePath, lines, new UTF8Encoding(false));
         }

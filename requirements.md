@@ -29,6 +29,7 @@ English equivalent: "Excessive computer use can interfere with normal daily life
 | Time format | 12-hour, e.g. "11:00 PM" |
 | Message | One editable template with a `{time}` placeholder. Korean (Unicode) text supported |
 | Default message | Korean, three lines (see below). `{time}` is the 12-hour time, e.g. "11:00 PM" |
+| Movie Mode | On by default, configurable. While VLC is fullscreen on the primary monitor, a due reminder is skipped (not deferred, no chime). VLC on another monitor, windowed or maximized VLC, and browser fullscreen do not count |
 | Popup look | Text only, no background: bold white text with a thin dark outline. The time is larger (18 pt vs 15 pt) and shown as e.g. "11:00 PM" |
 | Popup position | Centered on the monitor of the active window (the game's), always on top, re-asserted while shown |
 | Popup duration | Stays up for 60 seconds, then closes itself. The wizard's Test popup lasts 5 seconds |
@@ -47,12 +48,13 @@ Based on the Korean game notice, adapted to computer use in general:
 
 ## Functional requirements
 - **F1.** Run in the background and show the popup at each scheduled time.
-- **F2.** A setup wizard (Welcome, Times, Message, Options, Summary pages with Back / Next / Cancel) edits the time list, message template and "Run at Windows startup". The Times page and the Message page each have a Reset to default button that restores the baked-in times or message. The Message page also has a Test popup button (5-second popup).
+- **F2.** A setup wizard (Welcome, Times, Message, Options, Summary pages with Back / Next / Cancel) edits the time list, message template and "Run at Windows startup" and Movie Mode. The Times page and the Message page each have a Reset to default button that restores the baked-in times or message. The Message page also has a Test popup button (5-second popup).
 - **F3.** Tray icon with Settings... (reopens the wizard) and Exit. The wizard opens automatically on first launch; closing it hides it to the tray and the app keeps running.
 - **F4.** Popup is a topmost window and does not steal keyboard focus, so it will not interrupt typing or game input. It cannot be dismissed and is click-through.
 - **F5.** Popup shows the template with `{time}` replaced by the current local time, in 12-hour format.
 - **F6.** Only one instance runs at a time. Launching it again (e.g. from the Start Menu) opens the wizard in the running instance.
 - **F7.** If no settings file exists, the baked-in defaults are used and the file is created on first Save.
+- **F8.** Movie Mode checkbox on the wizard's Options page (see Decisions). The Test popup ignores Movie Mode.
 
 ## Non-functional requirements
 - TayanTimeSetup.exe is the only file shared with friends, under a few MB.
