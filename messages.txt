@@ -1,0 +1,17 @@
+TayanTime message templates
+Copy one block into Settings > Message. {time} becomes the current time, e.g. 11:00 PM.
+This file is for reference only; it is not part of the app.
+
+
+English
+-------
+Excessive computer use can interfere with normal daily life.
+The current time is {time}.
+Take a short break.
+
+
+Korean (default)
+----------------
+과도한 컴퓨터 사용은 정상적인 일상 생활에 지장을 줄 수 있습니다.
+현재 시각은 {time}입니다.
+잠시 휴식을 취하세요.
