@@ -133,7 +133,7 @@ Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt,
 - "Launch TayanTime now" starts the app as the normal user, not as admin (check in Task Manager, Details, Elevated column).
 
 ## Risks and notes
-- **Korean text in source code:** save the `.cs` files as UTF-8 with BOM, otherwise `csc.exe` garbles the default message. Popup and wizard text use Malgun Gothic, which has Korean characters and ships with Windows 10 and 11.
+- **Korean text in source code:** `build.bat` passes `/codepage:65001` so `csc.exe` reads the `.cs` files as UTF-8; without it the default message is garbled. Popup and wizard text use Malgun Gothic, which has Korean characters and ships with Windows 10 and 11.
 - **Exclusive fullscreen games** will hide the popup. Mitigation: ask friends to use borderless-windowed mode. There is no code fix in scope.
 - **Unsigned TayanTimeSetup.exe** triggers a SmartScreen warning, possibly antivirus warnings, and "Unknown publisher" on the UAC prompt. Expected for an internal tool.
 - **Each Windows user has separate settings** (stored in their own AppData), and the wizard opens on each user's first launch.

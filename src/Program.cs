@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -6,6 +7,9 @@ namespace TayanTime
 {
     static class Program
     {
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDPIAware();
+
         [STAThread]
         static void Main(string[] args)
         {
@@ -19,9 +23,17 @@ namespace TayanTime
                     return;
                 }
 
+                // Render crisply on high-DPI screens instead of being bitmap-stretched.
+                SetProcessDPIAware();
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                Application.Run(new TrayApp());
+                TrayApp app = new TrayApp();
+                // Temporary (milestone 2 testing): "--popup N" shows an N-second popup at launch.
+                if (args.Length == 2 && args[0] == "--popup")
+                {
+                    app.ShowPopup(int.Parse(args[1]));
+                }
+                Application.Run(app);
             }
         }
     }
