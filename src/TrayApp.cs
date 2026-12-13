@@ -29,6 +29,12 @@ namespace TayanTime
             {
                 Settings.StartupEnabled = true;
             }
+            else if (Settings.StartupEnabled)
+            {
+                // Point an existing startup entry at this copy (e.g. after installing
+                // over a copy that ran from another folder).
+                Settings.StartupEnabled = true;
+            }
             settings = Settings.Load();
 
             scheduler = new Scheduler();
