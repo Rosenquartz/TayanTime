@@ -63,6 +63,19 @@ namespace TayanTime
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RunValueName = "TayanTime";
 
+        // True when this EXE runs from C:\Program Files\TayanTime (installed by Setup).
+        public static bool IsInstalledCopy
+        {
+            get
+            {
+                string exeDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                string installDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "TayanTime");
+                return string.Equals(Path.GetFullPath(exeDir).TrimEnd('\\'),
+                    Path.GetFullPath(installDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         public static bool StartupEnabled
         {
             get

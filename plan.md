@@ -40,7 +40,8 @@ tayantime/
   ```
   `\n` in the file stands for a newline in the message.
 - Load: if the file is missing or a line is bad, fall back to the defaults. No error dialogs.
-- Startup is on by default: on the first run for a user (no `settings.txt` yet) the app turns the startup entry on itself. Unticking it and saving turns it off for good.
+- Startup is on by default: on the first run for a user (no `settings.txt` yet) the installed copy turns the startup entry on itself. Unticking it and saving turns it off for good.
+- Only the installed copy (`C:\Program Files\TayanTime`) sets or repoints the startup entry automatically, and Save only writes it when the checkbox changed. So running or saving from a test copy never changes what starts at sign-in.
 - Startup toggle: write or delete the value `TayanTime` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, with the EXE path in quotes plus `--tray`: `"C:\Program Files\TayanTime\TayanTime.exe" --tray`. The quotes matter, because the path contains a space. Current-user key, so no admin rights are needed.
 
 ### Scheduler.cs
@@ -71,7 +72,7 @@ tayantime/
 
 ### SettingsForm.cs
 - One window with everything on it; no pages. Fixed-size dialog, Malgun Gothic 9 pt.
-  - **Reminder times** box (left): list of times shown as "6:00 PM", a time picker, Add, Remove, and **Reset to default** (asks for confirmation). Adding a time already in the list just selects it. An empty list is allowed and means no reminders. The list is sorted starting from 6:00 AM, so after-midnight times appear last.
+  - **Reminder times** box (left): list of times shown as "6:00 PM" (Ctrl/Shift+click to select several), a time picker, **+30** and **+1:00** (step the picker forward; they don't add anything), Add, Remove (removes every selected time), and **Reset to default** (asks for confirmation). Adding a time already in the list just selects it. An empty list is allowed and means no reminders. The list is sorted starting from 6:00 AM, so after-midnight times appear last.
   - **Message** box (right): multiline text box, hint "Use {time} where the current time should appear", a live preview with the time filled in, **Test popup** (5-second popup), and **Reset to default** (asks for confirmation).
   - Below: "Run at Windows startup" and "Movie Mode: skip reminders while VLC is fullscreen on the main monitor" (on by default) checkboxes.
   - **Save** and **Cancel** buttons.

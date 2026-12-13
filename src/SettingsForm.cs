@@ -82,6 +82,7 @@ namespace TayanTime
             Controls.Add(g);
 
             timeList = new ListBox();
+            timeList.SelectionMode = SelectionMode.MultiExtended;   // Ctrl+click / Shift+click
             timeList.SetBounds(12, 26, 130, 290);
             g.Controls.Add(timeList);
 
@@ -99,11 +100,23 @@ namespace TayanTime
             Button remove = AddButton(g, "Remove", 152, 90, 106);
             remove.Click += delegate
             {
-                if (timeList.SelectedIndex >= 0)
+                // Remove every selected time, from the bottom up so indexes stay valid.
+                // GetSelected asks the list itself, item by item, which stays correct
+                // however the selection was made.
+                for (int i = timeList.Items.Count - 1; i >= 0; i--)
                 {
-                    timeList.Items.RemoveAt(timeList.SelectedIndex);
+                    if (timeList.GetSelected(i))
+                    {
+                        timeList.Items.RemoveAt(i);
+                    }
                 }
             };
+
+            // Step the picker forward; Add still adds it.
+            Button plus30 = AddButton(g, "+30", 152, 122, 51);
+            plus30.Click += delegate { timePicker.Value = timePicker.Value.AddMinutes(30); };
+            Button plus60 = AddButton(g, "+1:00", 207, 122, 51);
+            plus60.Click += delegate { timePicker.Value = timePicker.Value.AddHours(1); };
 
             Button reset = AddButton(g, "Reset to default", 152, 290, 106);
             reset.Click += delegate
@@ -186,7 +199,12 @@ namespace TayanTime
             try
             {
                 s.Save();
-                Settings.StartupEnabled = startupBox.Checked;
+                // Only touch the startup entry when the box was actually changed, so
+                // saving from a test copy doesn't repoint startup at that copy.
+                if (startupBox.Checked != Settings.StartupEnabled)
+                {
+                    Settings.StartupEnabled = startupBox.Checked;
+                }
             }
             catch (Exception ex)
             {
@@ -219,7 +237,7 @@ namespace TayanTime
             {
                 if (item.Value == value)
                 {
-                    timeList.SelectedItem = item;   // already there: just select it
+                    SelectOnly(item);   // already there: just select it
                     return;
                 }
             }
@@ -246,8 +264,14 @@ namespace TayanTime
             timeList.EndUpdate();
             if (select != null)
             {
-                timeList.SelectedItem = select;
+                SelectOnly(select);
             }
+        }
+
+        private void SelectOnly(TimeItem item)
+        {
+            timeList.ClearSelected();
+            timeList.SelectedItem = item;
         }
 
         private List<string> CurrentTimes()

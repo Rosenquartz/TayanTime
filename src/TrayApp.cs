@@ -23,17 +23,22 @@ namespace TayanTime
         // showSettingsSignal is set by a second launch of the app (see Program).
         public TrayApp(EventWaitHandle showSettingsSignal)
         {
-            // First run for this user (no settings file yet): apply the default
-            // "Run at Windows startup". Unticking it and saving turns it off for good.
-            if (!Settings.FileExists && Defaults.RunAtStartup)
+            // Only the installed copy (Program Files) manages the startup entry on its
+            // own, so running a test copy from another folder never changes what
+            // starts at sign-in.
+            if (Settings.IsInstalledCopy)
             {
-                Settings.StartupEnabled = true;
-            }
-            else if (Settings.StartupEnabled)
-            {
-                // Point an existing startup entry at this copy (e.g. after installing
-                // over a copy that ran from another folder).
-                Settings.StartupEnabled = true;
+                if (!Settings.FileExists && Defaults.RunAtStartup)
+                {
+                    // First run for this user: apply the default "Run at Windows
+                    // startup". Unticking it and saving turns it off for good.
+                    Settings.StartupEnabled = true;
+                }
+                else if (Settings.StartupEnabled)
+                {
+                    // Point an existing entry at this copy (e.g. it pointed at a test copy).
+                    Settings.StartupEnabled = true;
+                }
             }
             settings = Settings.Load();
 

@@ -48,7 +48,7 @@ Based on the Korean game notice, adapted to computer use in general:
 
 ## Functional requirements
 - **F1.** Run in the background and show the popup at each scheduled time.
-- **F2.** A single settings window (no pages) edits the time list, message template, "Run at Windows startup" and Movie Mode, with Save and Cancel. The times and the message each have a Reset to default button that restores the baked-in values. A Test popup button shows a 5-second popup.
+- **F2.** A single settings window (no pages) edits the time list (multi-select remove; +30 / +1:00 buttons step the time picker), message template, "Run at Windows startup" and Movie Mode, with Save and Cancel. The times and the message each have a Reset to default button that restores the baked-in values. A Test popup button shows a 5-second popup.
 - **F3.** Tray icon with Settings... (opens the settings window) and Exit. The settings window opens on every manual launch; closing it hides it to the tray and the app keeps running.
 - **F4.** Popup is a topmost window and does not steal keyboard focus, so it will not interrupt typing or game input. It cannot be dismissed and is click-through.
 - **F5.** Popup shows the template with `{time}` replaced by the current local time, in 12-hour format.
