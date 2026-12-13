@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using System.Text;
+using Microsoft.Win32;
 
 namespace TayanTime
 {
@@ -53,6 +55,37 @@ namespace TayanTime
         public static bool FileExists
         {
             get { return File.Exists(FilePath); }
+        }
+
+        // "Run at Windows startup": a value in the current user's Run key, holding the
+        // quoted EXE path plus --tray. Current-user key, so no admin rights needed.
+        private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        private const string RunValueName = "TayanTime";
+
+        public static bool StartupEnabled
+        {
+            get
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RunKeyPath))
+                {
+                    return key != null && key.GetValue(RunValueName) != null;
+                }
+            }
+            set
+            {
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(RunKeyPath))
+                {
+                    if (value)
+                    {
+                        string exe = Assembly.GetExecutingAssembly().Location;
+                        key.SetValue(RunValueName, "\"" + exe + "\" --tray");
+                    }
+                    else
+                    {
+                        key.DeleteValue(RunValueName, false);
+                    }
+                }
+            }
         }
 
         public static Settings CreateDefault()

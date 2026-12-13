@@ -84,6 +84,7 @@ tayantime/
 - `Program.Main` takes a named `Mutex`. If another instance already holds it, the new one sets a named `EventWaitHandle` (`TayanTime.ShowWizard`) and exits; the running instance waits on that event and opens the wizard. So launching from the Start Menu while the app is in the tray opens the wizard instead of doing nothing.
 - Starts `TrayApp` (an `ApplicationContext`), which owns the `NotifyIcon`, Scheduler and forms.
 - Tray menu: Settings..., Exit. Double-click opens the wizard.
+- Launch options: none = open the wizard; `--tray` = start hidden (startup entry); `--popup N` = show an N-second popup at launch, for testing (e.g. over a game).
 - Every manual launch opens the wizard (prefilled from settings, or the defaults on first run), so a Start Menu click always shows something. `--tray` (the startup entry) always stays hidden.
 - The tray icon uses the built-in `SystemIcons.Information`, so no icon asset is needed.
 
