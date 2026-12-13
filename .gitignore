@@ -12,3 +12,6 @@ assets/*.preview.png
 *.user
 Thumbs.db
 desktop.ini
+
+# Local screenshots
+/sample_*.png
