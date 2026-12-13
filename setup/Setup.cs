@@ -6,6 +6,11 @@ using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+// The name Windows shows for this program (UAC prompt, file properties).
+[assembly: AssemblyTitle("TayanTime Setup")]
+[assembly: AssemblyProduct("TayanTime")]
+[assembly: AssemblyVersion("1.0.0.0")]
+
 namespace TayanTimeSetup
 {
     // TayanTimeSetup.exe: installs TayanTime (embedded in this EXE) into

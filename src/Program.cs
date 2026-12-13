@@ -1,7 +1,13 @@
 using System;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+
+// The name Windows shows for this program (notifications, Task Manager, file properties).
+[assembly: AssemblyTitle("TayanTime")]
+[assembly: AssemblyProduct("TayanTime")]
+[assembly: AssemblyVersion("1.0.0.0")]
 
 namespace TayanTime
 {

@@ -89,6 +89,8 @@ namespace TayanTime
         {
             settings = saved;
             scheduler.SetTimes(settings.Times);
+            // Confirm the save with a Windows notification from the tray icon.
+            trayIcon.ShowBalloonTip(3000, "TayanTime", "Settings saved.", ToolTipIcon.Info);
         }
 
         // A scheduled time arrived. In Movie Mode, skip it (no popup, no chime, not

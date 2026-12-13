@@ -76,7 +76,7 @@ tayantime/
   - **Message** box (right): multiline text box, hint "Use {time} where the current time should appear", a live preview with the time filled in, **Test popup** (5-second popup), and **Reset to default** (asks for confirmation).
   - Below: "Run at Windows startup" and "Movie Mode: skip reminders while VLC is fullscreen on the main monitor" (on by default) checkboxes.
   - **Save** and **Cancel** buttons.
-- Save writes `settings.txt`, applies the startup toggle, reloads the scheduler, then hides the window to the tray.
+- Save writes `settings.txt`, applies the startup toggle, reloads the scheduler, then hides the window to the tray and shows a Windows notification from the tray icon: "TayanTime: Settings saved."
 - Cancel, Esc or the close button discard changes and hide the window. First run: Cancel still starts the app with the defaults.
 - If the window is already open when it is requested again, it is brought to the front with edits kept.
 
