@@ -47,7 +47,9 @@ tayantime/
 - Sleep or resume also needs no special handling: ticks resume and only the current minute is checked.
 
 ### PopupForm.cs
-- Plain box with no title bar and no buttons (`FormBorderStyle = None`, drawn with a simple 1 px border): the message label in Malgun Gothic 12 pt (has Korean characters), nothing else.
+- No box, no title bar, no buttons: only the text is visible. Bold white Malgun Gothic (has Korean characters) at 15 pt with a thin 1.5 px dark outline. The `{time}` part is drawn at 18 pt on the same baseline, followed by a space's width of gap. Lines are centered.
+- The text is drawn into a 32-bit bitmap with transparency and handed to Windows with `UpdateLayeredWindow`, so everything outside the letters is fully transparent.
+- Look settings (font, sizes, outline) are constants at the top of `PopupForm.cs`.
 - `TopMost = true`, `ShowInTaskbar = false`.
 - Centered on the monitor that holds the active (foreground) window, i.e. the game's monitor: `Screen.FromHandle(GetForegroundWindow())`, then center within its working area.
 - While shown, a 1-second timer re-asserts topmost (`SetWindowPos` with `HWND_TOPMOST`, no activate), because some borderless games push themselves on top.
@@ -56,7 +58,7 @@ tayantime/
 - **Cannot be dismissed.** It closes only when its 60-second timer ends. No click, key or button closes it (by design, matching the Korean notices).
 - Exception: the wizard's **Test popup** shows the same popup but closes after 5 seconds. The duration is a constructor parameter (60 or 5).
 - On show, play `System.Media.SystemSounds.Exclamation.Play()`.
-- Time text: `DateTime.Now.ToString("h:mm tt")` with the invariant culture, lowercased to give "11:00 pm".
+- Time text: `DateTime.Now.ToString("h:mm tt")` with the invariant culture to give "11:00 PM".
 - If a popup is already open when the next one fires, close the old one first so they never stack.
 
 ### WizardForm.cs
@@ -118,7 +120,7 @@ Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt,
 - Popup disappears after exactly 60 seconds and cannot be closed earlier. The Test popup disappears after 5 seconds.
 - The same minute never fires twice.
 - Korean text in the message survives save and load, and shows correctly.
-- 12:00 am (`00:00`) fires and shows "12:00 am".
+- 12:00 am (`00:00`) fires and shows "12:00 AM".
 - A second launch exits and makes the running copy open the wizard.
 - With two monitors, the popup appears on the monitor of the active window.
 - The popup stays on top of a borderless game that tries to cover it.

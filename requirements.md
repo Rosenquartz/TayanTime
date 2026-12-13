@@ -7,11 +7,11 @@ Show a popup on screen at scheduled times with a configurable message and the cu
 
 ```
 과도한 컴퓨터 사용은 정상적인 일상 생활에 지장을 줄 수 있습니다.
-현재 시각은 11:00 pm입니다.
+현재 시각은 11:00 PM입니다.
 잠시 휴식을 취하세요.
 ```
 
-English equivalent: "Excessive computer use can interfere with normal daily life. The current time is 11:00 pm. Take a short break."
+English equivalent: "Excessive computer use can interfere with normal daily life. The current time is 11:00 PM. Take a short break."
 
 ## Decisions
 
@@ -26,9 +26,10 @@ English equivalent: "Excessive computer use can interfere with normal daily life
 | Default schedule (baked into the EXE) | Hourly from 6:00 pm to 9:00 pm, then every 30 minutes from 9:00 pm to 2:00 am (14 times: 6, 7, 8, 9, 9:30, 10 ... 1:30, 2:00) |
 | Midnight | Times after midnight (e.g. 12:00 am, 1:30 am) are just entries in the daily list; no day-of-week logic |
 | Missed reminders | Skipped. If the PC is off or asleep at the scheduled time, nothing is shown later |
-| Time format | 12-hour, e.g. "11:00 pm" |
+| Time format | 12-hour, e.g. "11:00 PM" |
 | Message | One editable template with a `{time}` placeholder. Korean (Unicode) text supported |
-| Default message | Korean, three lines (see below). `{time}` is the 12-hour time, e.g. "11:00 pm" |
+| Default message | Korean, three lines (see below). `{time}` is the 12-hour time, e.g. "11:00 PM" |
+| Popup look | Text only, no background: bold white text with a thin dark outline. The time is larger (18 pt vs 15 pt) and shown as e.g. "11:00 PM" |
 | Popup position | Centered on the monitor of the active window (the game's), always on top, re-asserted while shown |
 | Popup duration | Stays up for 60 seconds, then closes itself. The wizard's Test popup lasts 5 seconds |
 | Dismissal | None, by design. No button, no click-to-close. The popup is click-through, so clicks reach the game or app underneath |
