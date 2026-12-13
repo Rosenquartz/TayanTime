@@ -1,0 +1,11 @@
+# Build output (built by build.bat)
+*.exe
+*.pdb
+
+# Editor and OS files
+.vs/
+.vscode/
+*.suo
+*.user
+Thumbs.db
+desktop.ini
