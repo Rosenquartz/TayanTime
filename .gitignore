@@ -2,6 +2,9 @@
 *.exe
 *.pdb
 
+# Icon preview written by tools\make_icon.ps1
+assets/*.preview.png
+
 # Editor and OS files
 .vs/
 .vscode/

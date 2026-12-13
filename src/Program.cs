@@ -6,13 +6,13 @@ using System.Windows.Forms;
 namespace TayanTime
 {
     // Launch options:
-    //   (none)      open the wizard (prefilled from settings)
+    //   (none)      open the settings window
     //   --tray      start hidden in the tray (used by the startup entry)
     //   --popup N   show an N-second popup at launch; for testing, e.g. over a game
     static class Program
     {
         private const string MutexName = "TayanTime.SingleInstance";
-        private const string ShowWizardEventName = "TayanTime.ShowWizard";
+        private const string ShowSettingsEventName = "TayanTime.ShowSettings";
 
         [DllImport("user32.dll")]
         private static extern bool SetProcessDPIAware();
@@ -29,36 +29,36 @@ namespace TayanTime
             {
                 int.TryParse(args[1], out popupSeconds);
             }
-            bool openWizard = !trayOnly && popupSeconds <= 0;
+            bool openSettings = !trayOnly && popupSeconds <= 0;
 
             bool isFirst;
             using (Mutex mutex = new Mutex(true, MutexName, out isFirst))
             {
                 if (!isFirst)
                 {
-                    // Already running: ask that copy to open the wizard, then exit.
-                    if (openWizard)
+                    // Already running: ask that copy to open its settings window, then exit.
+                    if (openSettings)
                     {
                         SignalRunningCopy();
                     }
                     return;
                 }
 
-                using (EventWaitHandle showWizard = new EventWaitHandle(false, EventResetMode.AutoReset, ShowWizardEventName))
+                using (EventWaitHandle showSettings = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSettingsEventName))
                 {
                     // Render crisply on high-DPI screens instead of being bitmap-stretched.
                     SetProcessDPIAware();
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
 
-                    TrayApp app = new TrayApp(showWizard);
+                    TrayApp app = new TrayApp(showSettings);
                     if (popupSeconds > 0)
                     {
                         app.ShowPopup(popupSeconds);
                     }
-                    else if (openWizard)
+                    else if (openSettings)
                     {
-                        app.OpenWizard();
+                        app.OpenSettings();
                     }
                     Application.Run(app);
                 }
@@ -69,11 +69,11 @@ namespace TayanTime
         {
             try
             {
-                // Let the running copy bring its wizard to the front.
+                // Let the running copy bring its settings window to the front.
                 AllowSetForegroundWindow(-1);
-                using (EventWaitHandle showWizard = EventWaitHandle.OpenExisting(ShowWizardEventName))
+                using (EventWaitHandle showSettings = EventWaitHandle.OpenExisting(ShowSettingsEventName))
                 {
-                    showWizard.Set();
+                    showSettings.Set();
                 }
             }
             catch (Exception)

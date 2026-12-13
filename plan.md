@@ -21,7 +21,7 @@ tayantime/
     Scheduler.cs     timer that decides when to fire
     MovieMode.cs     detects VLC fullscreen on the primary monitor
     PopupForm.cs     the centered reminder popup
-    WizardForm.cs    the setup wizard (first run, and Settings from the tray)
+    SettingsForm.cs  the settings window (first run, and Settings from the tray)
     TrayApp.cs       NotifyIcon and context menu, owns the other pieces
   setup/
     Setup.cs         installer and uninstaller (separate EXE)
@@ -63,29 +63,27 @@ tayantime/
 - Override `ShowWithoutActivation` to return `true` and add `WS_EX_NOACTIVATE` in `CreateParams` so it never steals focus from the game.
 - Click-through: add `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` in `CreateParams` so every mouse click passes to the window underneath. The popup is purely visual.
 - **Cannot be dismissed.** It closes only when its 60-second timer ends. No click, key or button closes it (by design, matching the Korean notices).
-- Exception: the wizard's **Test popup** shows the same popup but closes after 5 seconds. The duration is a constructor parameter (60 or 5).
+- Exception: the settings window's **Test popup** shows the same popup but closes after 5 seconds. The duration is a constructor parameter (60 or 5).
 - On show, play `System.Media.SystemSounds.Exclamation.Play()`.
 - Time text: `DateTime.Now.ToString("h:mm tt")` with the invariant culture to give "11:00 PM".
 - If a popup is already open when the next one fires, close the old one first so they never stack.
 
-### WizardForm.cs
-- One classic gray dialog with a left banner area, a page area, and Back / Next / Cancel buttons. Pages are `Panel`s shown one at a time; the last page's Next button reads Finish.
-- Pages:
-  1. **Welcome:** one paragraph on what the app does.
-  2. **Times:** list box of times, a time picker (HH:mm), Add and Remove buttons. Adding a time already in the list does nothing. An empty list is allowed and means no reminders. Prefilled from saved settings or the defaults. The list is sorted starting from 6:00 am, so after-midnight times appear last (after 23:30). A **Reset to default** button restores the default times (asks for confirmation).
-  3. **Message:** multiline text box, hint "Use {time} for the current time", a live preview line, a Test popup button (5-second popup), and a **Reset to default** button that restores the default message (asks for confirmation).
-  4. **Options:** "Run at Windows startup" checkbox, and a "Movie Mode: skip reminders while VLC is fullscreen on the main monitor" checkbox (on by default).
-  5. **Summary:** read-only recap of times, message and startup choice. Finish saves.
-- Finish writes `settings.txt`, applies the startup toggle, reloads the scheduler, then hides the wizard to the tray.
-- Cancel discards changes. First run: Cancel still starts the app with the defaults.
-- The same wizard serves first run and later edits; there is no separate settings window.
+### SettingsForm.cs
+- One window with everything on it; no pages. Fixed-size dialog, Malgun Gothic 9 pt.
+  - **Reminder times** box (left): list of times shown as "6:00 PM", a time picker, Add, Remove, and **Reset to default** (asks for confirmation). Adding a time already in the list just selects it. An empty list is allowed and means no reminders. The list is sorted starting from 6:00 AM, so after-midnight times appear last.
+  - **Message** box (right): multiline text box, hint "Use {time} where the current time should appear", a live preview with the time filled in, **Test popup** (5-second popup), and **Reset to default** (asks for confirmation).
+  - Below: "Run at Windows startup" and "Movie Mode: skip reminders while VLC is fullscreen on the main monitor" (on by default) checkboxes.
+  - **Save** and **Cancel** buttons.
+- Save writes `settings.txt`, applies the startup toggle, reloads the scheduler, then hides the window to the tray.
+- Cancel, Esc or the close button discard changes and hide the window. First run: Cancel still starts the app with the defaults.
+- If the window is already open when it is requested again, it is brought to the front with edits kept.
 
 ### TrayApp.cs and Program.cs
-- `Program.Main` takes a named `Mutex`. If another instance already holds it, the new one sets a named `EventWaitHandle` (`TayanTime.ShowWizard`) and exits; the running instance waits on that event and opens the wizard. So launching from the Start Menu while the app is in the tray opens the wizard instead of doing nothing.
+- `Program.Main` takes a named `Mutex`. If another instance already holds it, the new one sets a named `EventWaitHandle` (`TayanTime.ShowSettings`) and exits; the running instance waits on that event and opens the settings window. So launching from the Start Menu while the app is in the tray opens the settings window instead of doing nothing.
 - Starts `TrayApp` (an `ApplicationContext`), which owns the `NotifyIcon`, Scheduler and forms.
-- Tray menu: Settings..., Exit. Double-click opens the wizard.
-- Launch options: none = open the wizard; `--tray` = start hidden (startup entry); `--popup N` = show an N-second popup at launch, for testing (e.g. over a game).
-- Every manual launch opens the wizard (prefilled from settings, or the defaults on first run), so a Start Menu click always shows something. `--tray` (the startup entry) always stays hidden.
+- Tray menu: Settings..., Exit. Double-click opens the settings window.
+- Launch options: none = open the settings window; `--tray` = start hidden (startup entry); `--popup N` = show an N-second popup at launch, for testing (e.g. over a game).
+- Every manual launch opens the settings window (prefilled from settings, or the defaults on first run), so a Start Menu click always shows something. `--tray` (the startup entry) always stays hidden.
 - The tray icon uses the built-in `SystemIcons.Information`, so no icon asset is needed.
 
 ## Installer (setup/Setup.cs)
@@ -102,7 +100,7 @@ tayantime/
   - A running EXE cannot delete itself, so as its last step the uninstaller starts `cmd /c timeout /t 2 & rmdir /s /q "C:\Program Files\TayanTime"` hidden, then exits.
   - Only the current user's startup entry and settings are removed. Other Windows accounts keep a dead startup entry, which Windows ignores.
 - Shortcuts are created with `WScript.Shell` through COM late binding via `Type.InvokeMember` (not `dynamic`), so no extra libraries are needed.
-- Startup is not set by the installer. Each user ticks it in the app's own wizard (a `HKCU` entry), so the installed app never needs admin rights to change settings.
+- Startup is not set by the installer. Each user ticks it in the app's settings window (a `HKCU` entry), so the installed app never needs admin rights to change settings.
 
 ## Build and run
 `build.bat`, in two steps:
@@ -110,13 +108,13 @@ tayantime/
 %WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:TayanTime.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll src\*.cs
 %WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:TayanTimeSetup.exe /win32manifest:setup\setup.manifest /resource:TayanTime.exe,TayanTime.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll setup\Setup.cs
 ```
-Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt, and click through the wizard.
+Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt, and click through the installer.
 
 ## Milestones
 1. **Skeleton.** `build.bat`, Program, TrayApp with a tray icon and Exit. Confirm it builds and runs.
 2. **Popup.** PopupForm with the time substitution, chime, 60-second close, click-through, no dismissal. Wire a temporary hotkey or the Test button.
 3. **Scheduler and settings file.** Defaults, load and save, the timer firing. Verify by temporarily setting a time one minute ahead.
-4. **Wizard UI.** The five pages, Back/Next/Cancel flow, time list editing, message preview, Test popup, Finish saves.
+4. **Settings window.** One screen: time list editing, message with preview, Test popup, startup and Movie Mode checkboxes, Save and Cancel.
 5. **Installer.** Setup.cs with install and uninstall modes, manifest, embedded resource, shortcuts and uninstall entry. Test install, reinstall over a running copy, and uninstall.
 6. **Startup.** Registry toggle and `--tray` launch. Verify across a sign-out and sign-in.
 7. **Game check.** Test over a windowed game, a borderless game, and exclusive fullscreen (expected to fail, to confirm the limitation).
@@ -129,12 +127,12 @@ Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt,
 - The same minute never fires twice.
 - Korean text in the message survives save and load, and shows correctly.
 - 12:00 am (`00:00`) fires and shows "12:00 AM".
-- A second launch exits and makes the running copy open the wizard.
+- A second launch exits and makes the running copy open the settings window.
 - With two monitors, the popup appears on the monitor of the active window.
 - The popup stays on top of a borderless game that tries to cover it.
-- Deleting `settings.txt` restores the defaults and reopens the wizard on next launch.
-- Wizard Back/Next keeps entered values; Cancel discards them.
-- Reset to default on the Times page restores the 14 default times; on the Message page it restores the default Korean message. Neither touches the other page, and nothing is saved until Finish.
+- Deleting `settings.txt` restores the defaults on next launch.
+- Cancel discards edits; Save keeps them; reopening shows the saved values.
+- Reset to default on the Times page restores the 14 default times; on the Message page it restores the default Korean message. Neither touches the other page, and nothing is saved until Save.
 - Times show in order 6:00 pm ... 11:30 pm, 12:00 am ... 2:00 am.
 - Movie Mode on: a due reminder is skipped while VLC is fullscreen on the primary monitor; it still shows with VLC windowed, maximized, or fullscreen on another monitor. Movie Mode off: it always shows.
 - The startup checkbox adds and removes the Run key, and the value is the quoted path plus `--tray`.
@@ -144,7 +142,7 @@ Share only `TayanTimeSetup.exe` (zipped). Friends run it, accept the UAC prompt,
 - "Launch TayanTime now" starts the app as the normal user, not as admin (check in Task Manager, Details, Elevated column).
 
 ## Risks and notes
-- **Korean text in source code:** `build.bat` passes `/codepage:65001` so `csc.exe` reads the `.cs` files as UTF-8; without it the default message is garbled. Popup and wizard text use Malgun Gothic, which has Korean characters and ships with Windows 10 and 11.
+- **Korean text in source code:** `build.bat` passes `/codepage:65001` so `csc.exe` reads the `.cs` files as UTF-8; without it the default message is garbled. Popup and settings window text use Malgun Gothic, which has Korean characters and ships with Windows 10 and 11.
 - **Exclusive fullscreen games** will hide the popup. Mitigation: ask friends to use borderless-windowed mode. There is no code fix in scope.
 - **Unsigned TayanTimeSetup.exe** triggers a SmartScreen warning, possibly antivirus warnings, and "Unknown publisher" on the UAC prompt. Expected for an internal tool.
-- **Each Windows user has separate settings** (stored in their own AppData), and the wizard opens on each user's first launch.
+- **Each Windows user has separate settings** (stored in their own AppData), and the settings window opens on each user's first launch.

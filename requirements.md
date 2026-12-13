@@ -32,7 +32,7 @@ English equivalent: "Excessive computer use can interfere with normal daily life
 | Movie Mode | On by default, configurable. While VLC is fullscreen on the primary monitor, a due reminder is skipped (not deferred, no chime). VLC on another monitor, windowed or maximized VLC, and browser fullscreen do not count |
 | Popup look | Text only, no background: bold white text with a thin dark outline. The time is larger (18 pt vs 15 pt) and shown as e.g. "11:00 PM" |
 | Popup position | Centered on the monitor of the active window (the game's), always on top, re-asserted while shown |
-| Popup duration | Stays up for 60 seconds, then closes itself. The wizard's Test popup lasts 5 seconds |
+| Popup duration | Stays up for 60 seconds, then closes itself. The settings window's Test popup lasts 5 seconds |
 | Dismissal | None, by design. No button, no click-to-close. The popup is click-through, so clicks reach the game or app underneath |
 | Sound | Chime on popup, using a built-in Windows system sound (no audio files) |
 | Startup | Optional "Run at Windows startup" checkbox; at login it starts hidden in the tray |
@@ -48,13 +48,13 @@ Based on the Korean game notice, adapted to computer use in general:
 
 ## Functional requirements
 - **F1.** Run in the background and show the popup at each scheduled time.
-- **F2.** A setup wizard (Welcome, Times, Message, Options, Summary pages with Back / Next / Cancel) edits the time list, message template and "Run at Windows startup" and Movie Mode. The Times page and the Message page each have a Reset to default button that restores the baked-in times or message. The Message page also has a Test popup button (5-second popup).
-- **F3.** Tray icon with Settings... (reopens the wizard) and Exit. The wizard opens automatically on first launch; closing it hides it to the tray and the app keeps running.
+- **F2.** A single settings window (no pages) edits the time list, message template, "Run at Windows startup" and Movie Mode, with Save and Cancel. The times and the message each have a Reset to default button that restores the baked-in values. A Test popup button shows a 5-second popup.
+- **F3.** Tray icon with Settings... (opens the settings window) and Exit. The settings window opens on every manual launch; closing it hides it to the tray and the app keeps running.
 - **F4.** Popup is a topmost window and does not steal keyboard focus, so it will not interrupt typing or game input. It cannot be dismissed and is click-through.
 - **F5.** Popup shows the template with `{time}` replaced by the current local time, in 12-hour format.
-- **F6.** Only one instance runs at a time. Launching it again (e.g. from the Start Menu) opens the wizard in the running instance.
+- **F6.** Only one instance runs at a time. Launching it again (e.g. from the Start Menu) opens the settings window in the running instance.
 - **F7.** If no settings file exists, the baked-in defaults are used and the file is created on first Save.
-- **F8.** Movie Mode checkbox on the wizard's Options page (see Decisions). The Test popup ignores Movie Mode.
+- **F8.** Movie Mode checkbox in the settings window (see Decisions). The Test popup ignores Movie Mode.
 
 ## Non-functional requirements
 - TayanTimeSetup.exe is the only file shared with friends, under a few MB.

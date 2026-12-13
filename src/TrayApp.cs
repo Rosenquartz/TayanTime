@@ -6,7 +6,7 @@ using System.Windows.Forms;
 namespace TayanTime
 {
     // Runs the app with no main window: just a tray icon.
-    // Owns the settings, the scheduler, the popup and the wizard.
+    // Owns the settings, the scheduler, the popup and the settings window.
     class TrayApp : ApplicationContext
     {
         private const int PopupSeconds = 60;
@@ -14,14 +14,14 @@ namespace TayanTime
 
         private NotifyIcon trayIcon;
         private PopupForm popup;
-        private WizardForm wizard;
+        private SettingsForm settingsForm;
         private Settings settings;
         private Scheduler scheduler;
         private Control invoker;                  // runs code on the UI thread
-        private RegisteredWaitHandle showWizardWait;
+        private RegisteredWaitHandle showSettingsWait;
 
-        // showWizardSignal is set by a second launch of the app (see Program).
-        public TrayApp(EventWaitHandle showWizardSignal)
+        // showSettingsSignal is set by a second launch of the app (see Program).
+        public TrayApp(EventWaitHandle showSettingsSignal)
         {
             settings = Settings.Load();
 
@@ -31,44 +31,44 @@ namespace TayanTime
             scheduler.Start();
 
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("Settings...", null, delegate { OpenWizard(); });
+            menu.Items.Add("Settings...", null, delegate { OpenSettings(); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Exit", null, OnExit);
 
             trayIcon = new NotifyIcon();
-            trayIcon.Icon = SystemIcons.Information;
+            trayIcon.Icon = AppIcon.Small();
             trayIcon.Text = "TayanTime";
             trayIcon.ContextMenuStrip = menu;
-            trayIcon.DoubleClick += delegate { OpenWizard(); };
+            trayIcon.DoubleClick += delegate { OpenSettings(); };
             trayIcon.Visible = true;
 
-            // When another launch signals, open the wizard here (on the UI thread).
+            // When another launch signals, open the settings window here (on the UI thread).
             invoker = new Control();
             IntPtr forceHandle = invoker.Handle;
-            showWizardWait = ThreadPool.RegisterWaitForSingleObject(showWizardSignal,
-                delegate { invoker.BeginInvoke((MethodInvoker)OpenWizard); },
+            showSettingsWait = ThreadPool.RegisterWaitForSingleObject(showSettingsSignal,
+                delegate { invoker.BeginInvoke((MethodInvoker)OpenSettings); },
                 null, Timeout.Infinite, false);
         }
 
-        // Opens the wizard, or brings it to the front if it is already open
-        // (keeping any edits in progress).
-        public void OpenWizard()
+        // Opens the settings window, or brings it to the front if it is already
+        // open (keeping any edits in progress).
+        public void OpenSettings()
         {
-            if (wizard == null || wizard.IsDisposed)
+            if (settingsForm == null || settingsForm.IsDisposed)
             {
-                wizard = new WizardForm();
-                wizard.Finished = OnWizardFinished;
-                wizard.TestPopup = delegate(string message) { ShowPopup(TestPopupSeconds, message); };
+                settingsForm = new SettingsForm();
+                settingsForm.Saved = OnSettingsSaved;
+                settingsForm.TestPopup = delegate(string message) { ShowPopup(TestPopupSeconds, message); };
             }
-            if (!wizard.Visible)
+            if (!settingsForm.Visible)
             {
-                wizard.LoadSettings(settings);
+                settingsForm.LoadSettings(settings);
             }
-            wizard.Show();
-            wizard.Activate();
+            settingsForm.Show();
+            settingsForm.Activate();
         }
 
-        private void OnWizardFinished(Settings saved)
+        private void OnSettingsSaved(Settings saved)
         {
             settings = saved;
             scheduler.SetTimes(settings.Times);
@@ -104,14 +104,14 @@ namespace TayanTime
         private void OnExit(object sender, EventArgs e)
         {
             scheduler.Stop();
-            showWizardWait.Unregister(null);
+            showSettingsWait.Unregister(null);
             if (popup != null && !popup.IsDisposed)
             {
                 popup.Close();
             }
-            if (wizard != null && !wizard.IsDisposed)
+            if (settingsForm != null && !settingsForm.IsDisposed)
             {
-                wizard.Dispose();
+                settingsForm.Dispose();
             }
             // Hide the icon first, or it lingers in the tray until hovered.
             trayIcon.Visible = false;
