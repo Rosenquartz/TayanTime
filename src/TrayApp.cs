@@ -5,16 +5,27 @@ using System.Windows.Forms;
 namespace TayanTime
 {
     // Runs the app with no main window: just a tray icon.
-    // Owns the scheduler and forms (added in later milestones).
+    // Owns the settings, the scheduler and the popup (the wizard comes in milestone 4).
     class TrayApp : ApplicationContext
     {
+        private const int PopupSeconds = 60;
+
         private NotifyIcon trayIcon;
         private PopupForm popup;
+        private Settings settings;
+        private Scheduler scheduler;
 
         public TrayApp()
         {
+            settings = Settings.Load();
+
+            scheduler = new Scheduler();
+            scheduler.SetTimes(settings.Times);
+            scheduler.Due += delegate { ShowPopup(PopupSeconds); };
+            scheduler.Start();
+
             ContextMenuStrip menu = new ContextMenuStrip();
-            // Temporary test items until the scheduler and wizard exist (milestones 3 and 4).
+            // Temporary test items until the wizard exists (milestone 4).
             menu.Items.Add("Test popup (5 s)", null, delegate { ShowPopup(5); });
             menu.Items.Add("Test popup (60 s)", null, delegate { ShowPopup(60); });
             menu.Items.Add(new ToolStripSeparator());
@@ -34,12 +45,13 @@ namespace TayanTime
             {
                 popup.Close();
             }
-            popup = new PopupForm(Defaults.Message, seconds);
+            popup = new PopupForm(settings.Message, seconds);
             popup.Show();
         }
 
         private void OnExit(object sender, EventArgs e)
         {
+            scheduler.Stop();
             if (popup != null && !popup.IsDisposed)
             {
                 popup.Close();
