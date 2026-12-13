@@ -35,7 +35,7 @@ English equivalent: "Excessive computer use can interfere with normal daily life
 | Popup duration | Stays up for 60 seconds, then closes itself. The settings window's Test popup lasts 5 seconds |
 | Dismissal | None, by design. No button, no click-to-close. The popup is click-through, so clicks reach the game or app underneath |
 | Sound | Chime on popup, using a built-in Windows system sound (no audio files) |
-| Startup | Optional "Run at Windows startup" checkbox; at login it starts hidden in the tray |
+| Startup | "Run at Windows startup" checkbox, **on by default**: turned on at the first run for each user (no settings file yet). At login it starts hidden in the tray |
 | Settings | Each user edits their own copy; saved in a plain text file at `%AppData%\TayanTime\settings.txt` (Program Files is not writable without admin); defaults are baked into the EXE |
 
 ## Default message

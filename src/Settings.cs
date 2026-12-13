@@ -23,6 +23,7 @@ namespace TayanTime
             "잠시 휴식을 취하세요.";
 
         public const bool MovieMode = true;
+        public const bool RunAtStartup = true;   // applied on first run (see TrayApp)
     }
 
     // The user's settings, stored in %AppData%\TayanTime\settings.txt:

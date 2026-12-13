@@ -1,4 +1,4 @@
-# Generates assets\TayanTime.ico: a white bold "T" on a blue rounded square,
+# Generates assets\TayanTime.ico: a white bold "T" on a cerulean rounded square,
 # drawn with a Windows font. Run once (or after changing the look), then commit
 # the .ico. build.bat compiles it into TayanTime.exe.
 #
@@ -16,7 +16,7 @@ using System.IO;
 
 public static class IconMaker
 {
-    static readonly Color Blue = Color.FromArgb(0, 90, 180);
+    static readonly Color Blue = Color.FromArgb(0, 123, 167);   // cerulean, #007BA7
 
     static Bitmap Draw(int size)
     {

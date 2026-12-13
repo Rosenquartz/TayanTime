@@ -40,6 +40,7 @@ tayantime/
   ```
   `\n` in the file stands for a newline in the message.
 - Load: if the file is missing or a line is bad, fall back to the defaults. No error dialogs.
+- Startup is on by default: on the first run for a user (no `settings.txt` yet) the app turns the startup entry on itself. Unticking it and saving turns it off for good.
 - Startup toggle: write or delete the value `TayanTime` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, with the EXE path in quotes plus `--tray`: `"C:\Program Files\TayanTime\TayanTime.exe" --tray`. The quotes matter, because the path contains a space. Current-user key, so no admin rights are needed.
 
 ### Scheduler.cs
@@ -100,7 +101,7 @@ tayantime/
   - A running EXE cannot delete itself, so as its last step the uninstaller starts `cmd /c timeout /t 2 & rmdir /s /q "C:\Program Files\TayanTime"` hidden, then exits.
   - Only the current user's startup entry and settings are removed. Other Windows accounts keep a dead startup entry, which Windows ignores.
 - Shortcuts are created with `WScript.Shell` through COM late binding via `Type.InvokeMember` (not `dynamic`), so no extra libraries are needed.
-- Startup is not set by the installer. Each user ticks it in the app's settings window (a `HKCU` entry), so the installed app never needs admin rights to change settings.
+- Startup is not set by the installer. The app turns it on for each user at their first run (a `HKCU` entry), and they can untick it in the settings window, so the installed app never needs admin rights to change settings.
 
 ## Build and run
 `build.bat`, in two steps:

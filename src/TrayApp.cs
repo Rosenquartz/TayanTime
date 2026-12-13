@@ -23,6 +23,12 @@ namespace TayanTime
         // showSettingsSignal is set by a second launch of the app (see Program).
         public TrayApp(EventWaitHandle showSettingsSignal)
         {
+            // First run for this user (no settings file yet): apply the default
+            // "Run at Windows startup". Unticking it and saving turns it off for good.
+            if (!Settings.FileExists && Defaults.RunAtStartup)
+            {
+                Settings.StartupEnabled = true;
+            }
             settings = Settings.Load();
 
             scheduler = new Scheduler();
